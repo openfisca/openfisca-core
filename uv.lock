@@ -1375,7 +1375,7 @@ wheels = [
 
 [[package]]
 name = "openfisca-core"
-version = "46.1.1"
+version = "47.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "dpath" },
