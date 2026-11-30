@@ -72,35 +72,53 @@ def build_tax_benefit_system(country_package_name, extensions, reforms):
 build_tax_benefit_sytem = build_tax_benefit_system
 
 
+def try_import(module_name):
+    try:
+        return importlib.import_module(module_name)
+    except ImportError:
+        message = linesep.join(
+            [
+                traceback.format_exc(),
+                f"Could not import module `{module_name}`.",
+                "Look at the stack trace above to determine the error that stopped installed modules detection.",
+            ],
+        )
+        raise ImportError(message)
+
+
 def detect_country_package():
-    installed_country_packages = []
+    installed_country_packages = set()
     for module_description in pkgutil.iter_modules():
         module_name = module_description[1]
         if "openfisca" in module_name.lower():
-            try:
-                module = importlib.import_module(module_name)
-            except ImportError:
-                message = linesep.join(
-                    [
-                        traceback.format_exc(),
-                        f"Could not import module `{module_name}`.",
-                        "Look at the stack trace above to determine the error that stopped installed modules detection.",
-                    ],
-                )
-                raise ImportError(message)
+            module = try_import(module_name)
             if hasattr(module, "CountryTaxBenefitSystem"):
-                installed_country_packages.append(module_name)
+                installed_country_packages.add(module_name)
+            elif (
+                module_name.startswith("__editable__")
+                and module_name.endswith("finder")
+                and hasattr(module, "MAPPING")
+            ):
+                # MAPPING is an implementation detail of setuptools
+                # https://github.com/pypa/setuptools/blob/main/setuptools/command/editable_wheel.py
+                for submodule_name in module.MAPPING:
+                    submodule = try_import(submodule_name)
+                    if hasattr(submodule, "CountryTaxBenefitSystem"):
+                        installed_country_packages.add(submodule_name)
 
     if len(installed_country_packages) == 0:
         msg = "No country package has been detected on your environment. If your country package is installed but not detected, please use the --country-package option."
         raise ImportError(
             msg,
         )
+
+    country_package_used = installed_country_packages.pop()
+    installed_country_packages.add(country_package_used)
     if len(installed_country_packages) > 1:
         log.warning(
             "Several country packages detected : `{}`. Using `{}` by default. To use another package, please use the --country-package option.".format(
                 ", ".join(installed_country_packages),
-                installed_country_packages[0],
+                country_package_used,
             ),
         )
-    return installed_country_packages[0]
+    return country_package_used
