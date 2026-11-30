@@ -98,7 +98,9 @@ def detect_country_package():
                 module_name.startswith("__editable__")
                 and module_name.endswith("finder")
                 and hasattr(module, "MAPPING")
-            ):  # Manage editable in uv and raw venv
+            ):
+                # MAPPING is an implementation detail of setuptools
+                # https://github.com/pypa/setuptools/blob/main/setuptools/command/editable_wheel.py
                 for submodule_name in module.MAPPING:
                     submodule = try_import(submodule_name)
                     if hasattr(submodule, "CountryTaxBenefitSystem"):
