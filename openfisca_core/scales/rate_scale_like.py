@@ -4,6 +4,7 @@ import abc
 import bisect
 import os
 import typing
+import warnings
 
 import numpy
 
@@ -212,3 +213,15 @@ class RateScaleLike(ScaleLike, abc.ABC):
             str(threshold): self.rates[index]
             for index, threshold in enumerate(self.thresholds)
         }
+
+    def threshold_from_tax_base(
+        self,
+        base: NumericalArray,
+    ) -> NumericalArray:
+        message = [
+            "threshold_from_tax_base is deprecated since",
+            "version 47.0.0, and will be removed in the future",
+            "Please use threshold_from_base.",
+        ]
+        warnings.warn(" ".join(message), DeprecationWarning)
+        return self.threshold_from_base(base)

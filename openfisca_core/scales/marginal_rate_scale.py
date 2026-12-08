@@ -3,6 +3,7 @@ from __future__ import annotations
 import bisect
 import itertools
 import typing
+import warnings
 
 import numpy
 
@@ -252,7 +253,7 @@ class MarginalRateScale(RateScaleLike):
 
         return inverse
 
-    def scale_scales(self, factor: float) -> MarginalRateScale:
+    def scale(self, factor: float) -> MarginalRateScale:
         """Scale all the MarginalRateScales in the node."""
         scaled_scale = self.copy()
         return scaled_scale.multiply_thresholds(factor)
@@ -284,3 +285,36 @@ class MarginalRateScale(RateScaleLike):
             average_scale.add_bracket(float("Inf"), rate)
 
         return average_scale
+
+
+    def scale_tax_scales(self, factor: float) -> MarginalRateScale:
+        message = [
+            "scale_tax_scales is deprecated since",
+            "version 47.0.0, and will be removed in the future",
+            "Please use scale.",
+        ]
+        warnings.warn(" ".join(message), DeprecationWarning)
+        return self.scale(factor)
+
+
+    def add_tax_scale(self, scale: RateScaleLike) -> None:
+        message = [
+            "add_tax_scale is deprecated since",
+            "version 47.0.0, and will be removed in the future",
+            "Please use add_scale.",
+        ]
+        warnings.warn(" ".join(message), DeprecationWarning)
+        return self.add_scale(scale)
+
+
+    def rate_from_tax_base(
+        self,
+        base: NumericalArray,
+    ) -> numpy.float32:
+        message = [
+            "rate_from_tax_base is deprecated since",
+            "version 47.0.0, and will be removed in the future",
+            "Please use rate_from_base.",
+        ]
+        warnings.warn(" ".join(message), DeprecationWarning)
+        return self.rate_from_base(base)

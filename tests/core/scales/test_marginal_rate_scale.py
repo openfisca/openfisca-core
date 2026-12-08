@@ -171,7 +171,7 @@ def test_inverse() -> None:
     tools.assert_near(result.calc(net_base), gross_base, 1e-15)
 
 
-def test_scale_scales() -> None:
+def test_scaling_scales() -> None:
     base = numpy.array([1, 2, 3])
     base_scale = 12.345
     scaled_base = base * base_scale
@@ -180,7 +180,7 @@ def test_scale_scales() -> None:
     scale.add_bracket(2, 0)
     scale.add_bracket(3, 0)
 
-    result = scale.scale_scales(base_scale)
+    result = scale.scale(base_scale)
 
     tools.assert_near(result.thresholds, scaled_base)
 
@@ -193,7 +193,7 @@ def test_inverse_scaled_marginal_scales() -> None:
     scale.add_bracket(0, 0)
     scale.add_bracket(1, 0.1)
     scale.add_bracket(3, 0.05)
-    scaled_scale = scale.scale_scales(gross_base_scale)
+    scaled_scale = scale.scale(gross_base_scale)
     scaled_net_base = +scaled_gross_base - scaled_scale.calc(
         scaled_gross_base,
     )
