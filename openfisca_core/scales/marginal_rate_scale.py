@@ -286,7 +286,6 @@ class MarginalRateScale(RateScaleLike):
 
         return average_scale
 
-
     def scale_tax_scales(self, factor: float) -> MarginalRateScale:
         message = [
             "scale_tax_scales is deprecated since",
@@ -296,7 +295,6 @@ class MarginalRateScale(RateScaleLike):
         warnings.warn(" ".join(message), DeprecationWarning)
         return self.scale(factor)
 
-
     def add_tax_scale(self, scale: RateScaleLike) -> None:
         message = [
             "add_tax_scale is deprecated since",
@@ -305,7 +303,6 @@ class MarginalRateScale(RateScaleLike):
         ]
         warnings.warn(" ".join(message), DeprecationWarning)
         return self.add_scale(scale)
-
 
     def rate_from_tax_base(
         self,
