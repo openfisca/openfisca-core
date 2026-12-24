@@ -1,6 +1,6 @@
 # Changelog
 
-### 46.1.2 [#PRNUM](https://github.com/openfisca/openfisca-core/pull/PRNUM)
+### 46.1.2 [#1428](https://github.com/openfisca/openfisca-core/pull/1428)
 
 #### Bug fixes
 
