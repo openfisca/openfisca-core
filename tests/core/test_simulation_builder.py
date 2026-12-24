@@ -341,6 +341,50 @@ def test_canonicalize_period_keys(persons) -> None:
     tools.assert_near(population.get_holder("salary").get_array("2018-12"), [100])
 
 
+@pytest.mark.parametrize(
+    "period",
+    ["2018-11", "month:2018-11", "month:2018-11:1", "month:2018-11-01"],
+)
+def test_same_period_input_for_several_persons(tax_benefit_system, period) -> None:
+    situation = {
+        "persons": {
+            "Alicia": {"salary": {period: 1000}},
+            "Javier": {"salary": {period: 2000}},
+        },
+        "households": {"_": {"adults": ["Alicia", "Javier"]}},
+    }
+    simulation = SimulationBuilder().build_from_entities(tax_benefit_system, situation)
+    tools.assert_near(simulation.calculate("salary", "2018-11"), [1000, 2000])
+
+
+def test_same_period_input_written_differently(tax_benefit_system) -> None:
+    situation = {
+        "persons": {
+            "Alicia": {"salary": {"2018-11": 1000}},
+            "Javier": {"salary": {"month:2018-11": 2000}},
+        },
+        "households": {"_": {"adults": ["Alicia", "Javier"]}},
+    }
+    simulation = SimulationBuilder().build_from_entities(tax_benefit_system, situation)
+    tools.assert_near(simulation.calculate("salary", "2018-11"), [1000, 2000])
+
+
+@pytest.mark.parametrize("explicit", [True, False])
+def test_input_for_period_with_explicit_day(tax_benefit_system, explicit) -> None:
+    period = "month:2018-11-12"
+    situation = {
+        "persons": {
+            "Alicia": {"salary": {period: 1000} if explicit else 1000},
+            "Javier": {"salary": {period: 2000} if explicit else 2000},
+        },
+        "households": {"_": {"adults": ["Alicia", "Javier"]}},
+    }
+    builder = SimulationBuilder()
+    builder.set_default_period(period)
+    simulation = builder.build_from_entities(tax_benefit_system, situation)
+    tools.assert_near(simulation.calculate("salary", period), [1000, 2000])
+
+
 def test_finalize_households(tax_benefit_system) -> None:
     simulation = Simulation(
         tax_benefit_system,
