@@ -1,5 +1,13 @@
 # Changelog
 
+### 46.1.2 [#1428](https://github.com/openfisca/openfisca-core/pull/1428)
+
+#### Bug fixes
+
+- Fix input values silently replaced by default values in `SimulationBuilder` (fixes [#1388](https://github.com/openfisca/openfisca-core/issues/1388)).
+  - When several persons or groups had a value for a period written in a non-canonical way (e.g. `month:2018-11` instead of `2018-11`), only the value of the last one was kept.
+  - When a period was written with an explicit day (e.g. `month:2018-11-12`), all the values were lost.
+
 ### 46.1.1 [#1425](https://github.com/openfisca/openfisca-core/pull/1425)
 
 #### Technical changes

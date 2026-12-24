@@ -49,7 +49,7 @@ class SimulationBuilder:
         # JSON input - Memory of known input values. Indexed by variable or axis name.
         self.input_buffer: dict[
             variables.Variable.name,
-            dict[str(periods.period), numpy.array],
+            dict[periods.Period, numpy.array],
         ] = {}
         self.populations: dict[entities.Entity.key, populations.Population] = {}
         # JSON input - Number of items of each entity type. Indexed by entities plural names. Should be consistent with ``entity_ids``, including axes.
@@ -551,13 +551,27 @@ class SimulationBuilder:
 
     def set_default_period(self, period_str) -> None:
         if period_str:
-            self.default_period = str(periods.period(period_str))
+            periods.period(period_str)  # Fail early if the period is not valid
+            self.default_period = period_str
+
+    @staticmethod
+    def _input_key(period_str) -> periods.Period:
+        """Get the key under which the values of a period are bufferized.
+
+        Different strings can represent the same period, for example "2018-11"
+        and "month:2018-11". The string representation of a period can't be used
+        as a key, because it doesn't include the day a month or a year starts on.
+        """
+        period = periods.period(period_str)
+        if period.unit == periods.DateUnit.MONTH and period.size == 12:
+            return periods.Period((periods.DateUnit.YEAR, period.start, 1))
+        return period
 
     def get_input(self, variable: str, period_str: str) -> Array | None:
         if variable not in self.input_buffer:
             self.input_buffer[variable] = {}
 
-        return self.input_buffer[variable].get(period_str)
+        return self.input_buffer[variable].get(self._input_key(period_str))
 
     def check_persons_to_allocate(
         self,
@@ -635,7 +649,7 @@ class SimulationBuilder:
         if value is None:
             return
 
-        array = self.get_input(variable.name, str(period_str))
+        array = self.get_input(variable.name, period_str)
 
         if array is None:
             array_size = self.get_count(entity.plural)
@@ -648,7 +662,7 @@ class SimulationBuilder:
 
         array[instance_index] = value
 
-        self.input_buffer[variable.name][str(periods.period(period_str))] = array
+        self.input_buffer[variable.name][self._input_key(period_str)] = array
 
     def finalize_variables_init(self, population) -> None:
         # Due to set_input mechanism, we must bufferize all inputs, then actually set them,
@@ -666,14 +680,10 @@ class SimulationBuilder:
             except ValueError:  # Wrong entity, we can just ignore that
                 continue
             buffer = self.input_buffer[variable_name]
-            unsorted_periods = [
-                periods.period(period_str)
-                for period_str in self.input_buffer[variable_name]
-            ]
             # We need to handle small periods first for set_input to work
-            sorted_periods = sorted(unsorted_periods, key=periods.key_period_size)
+            sorted_periods = sorted(buffer, key=periods.key_period_size)
             for period_value in sorted_periods:
-                values = buffer[str(period_value)]
+                values = buffer[period_value]
                 # Hack to replicate the values in the persons entity
                 # when we have an axis along a group entity but not persons
                 array = numpy.tile(values, population.count // len(values))
@@ -793,7 +803,7 @@ class SimulationBuilder:
                 axis_period = axis.get("period", self.default_period)
                 axis_name = axis["name"]
                 variable = axis_entity.get_variable(axis_name)
-                array = self.get_input(axis_name, str(axis_period))
+                array = self.get_input(axis_name, axis_period)
                 if array is None:
                     array = variable.default_array(axis_count * axis_entity_step_size)
                 elif array.size == axis_entity_step_size:
@@ -804,7 +814,7 @@ class SimulationBuilder:
                     num=axis_count,
                 )
                 # Set input
-                self.input_buffer[axis_name][str(axis_period)] = array
+                self.input_buffer[axis_name][self._input_key(axis_period)] = array
         else:
             first_axes_count: list[int] = (
                 parallel_axes[0]["count"] for parallel_axes in self.axes
@@ -825,7 +835,7 @@ class SimulationBuilder:
                     axis_period = axis.get("period", self.default_period)
                     axis_name = axis["name"]
                     variable = axis_entity.get_variable(axis_name, check_existence=True)
-                    array = self.get_input(axis_name, str(axis_period))
+                    array = self.get_input(axis_name, axis_period)
                     if array is None:
                         array = variable.default_array(
                             cell_count * axis_entity_step_size,
@@ -837,7 +847,7 @@ class SimulationBuilder:
                     ] + mesh.reshape(cell_count) * (axis["max"] - axis["min"]) / (
                         axis_count - 1
                     )
-                    self.input_buffer[axis_name][str(axis_period)] = array
+                    self.input_buffer[axis_name][self._input_key(axis_period)] = array
 
     def get_variable_entity(self, variable_name: str) -> Entity:
         return self.variable_entities[variable_name]
