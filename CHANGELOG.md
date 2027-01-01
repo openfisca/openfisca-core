@@ -1,5 +1,11 @@
 # Changelog
 
+### 46.1.2
+
+#### Technical changes
+
+- Compute the end of a full calendar month directly when checking which dates a period covers.
+
 ### 46.1.1 [#1425](https://github.com/openfisca/openfisca-core/pull/1425)
 
 #### Technical changes

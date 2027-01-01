@@ -789,6 +789,12 @@ class Period(tuple[t.DateUnit, t.Instant, int]):
             >>> Period((DateUnit.YEAR, Instant((2012, 2, 29)), 1)).stop
             Instant((2013, 2, 27))
 
+            >>> Period((DateUnit.MONTH, Instant((2012, 2, 1)), 1)).stop
+            Instant((2012, 2, 29))
+
+            >>> Period((DateUnit.MONTH, Instant((2100, 2, 1)), 1)).stop
+            Instant((2100, 2, 28))
+
             >>> Period((DateUnit.MONTH, Instant((2012, 2, 29)), 1)).stop
             Instant((2012, 3, 28))
 
@@ -815,7 +821,17 @@ class Period(tuple[t.DateUnit, t.Instant, int]):
             return Instant((date.year, date.month, date.day))
 
         if unit == DateUnit.MONTH:
-            date = start_instant.date.add(months=size, days=-1)
+            start = start_instant.date
+            # A full calendar month ends on its last day. Keep the addition
+            # at the upper date limit so overflowing dates still raise.
+            if (
+                start.day == 1
+                and isinstance(size, int)
+                and size == 1
+                and start.year < datetime.MAXYEAR
+            ):
+                return Instant((start.year, start.month, start.days_in_month))
+            date = start.add(months=size, days=-1)
             return Instant((date.year, date.month, date.day))
 
         if unit == DateUnit.WEEK:
