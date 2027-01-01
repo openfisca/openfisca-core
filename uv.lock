@@ -1469,14 +1469,14 @@ dev = [
 
 [[package]]
 name = "openfisca-country-template"
-version = "8.2.1"
+version = "8.2.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "openfisca-core", extra = ["web-api"] },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/e7/d5/fc85a331e9071a768808014637c6b337ea2bff2b354a097fcb3aab13bbd1/openfisca_country_template-8.2.1.tar.gz", hash = "sha256:e5a3d166a290727e70c7c5b93e9c06e786529beb559e11dd3c616f987bb783aa", size = 169145, upload-time = "2026-11-09T14:13:53.845Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/49/db/b8848fe61ed5cbd5ce96e49d63f3b8dc934b3e3cc2c1d4aa9765b857603c/openfisca_country_template-8.2.4.tar.gz", hash = "sha256:30b040ad247d20dc1151a88b096231b233194511a5136f5349a372ca39a0deec", size = 140904, upload-time = "2026-12-10T15:12:29.673Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/6d/ee/243be4b0eecc9b7388c78085a0b96f71bcfad9fd2f225649c6a35757fef6/openfisca_country_template-8.2.1-py3-none-any.whl", hash = "sha256:ad01b9441c27331c6835a81b82491615c703f13f6549bfea8f0c1c731950d61f", size = 47360, upload-time = "2026-11-09T14:13:52.652Z" },
+    { url = "https://files.pythonhosted.org/packages/43/62/0f38f433aa9924aa2dc30e2b73ab4f2d0d48192e3e97f43867d494dc7339/openfisca_country_template-8.2.4-py3-none-any.whl", hash = "sha256:2e4a00fc8bc344f2785c23dd65cf8b7a8021094264f6813804aec87e260a7e6e", size = 47282, upload-time = "2026-12-10T15:12:28.612Z" },
 ]
 
 [[package]]
